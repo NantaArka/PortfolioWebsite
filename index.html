@@ -592,16 +592,27 @@
       <ol id="tl" class="relative mt-14 ml-2 border-l border-ink/15">
         <span aria-hidden="true" class="absolute -left-px top-0 h-full w-0.5 origin-top bg-accent" style="transform:scaleY(var(--p,0))"></span>
       </ol>
-      <!-- CERTIFICATES: rendered from the CERTS collection -->
-      <h2 class="section-title mt-40 font-['Google_Sans_Flex'] text-4xl font-semibold tracking-tight sm:text-5xl">Certificates</h2>
-      <ul id="certs" class="mt-4"></ul>
+    </section>
+
+    <!-- CERTIFICATES: Grid Cards dengan Preview PDF/Image & Link Google Drive -->
+    <section id="certificates" class="mx-auto max-w-6xl px-5 py-24 sm:px-8">
+      <div class="mb-10 flex items-end justify-between">
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-accent">Achievements</p>
+          <h2 class="section-title font-['Google_Sans_Flex'] text-4xl font-semibold tracking-tight sm:text-5xl">Certificates</h2>
+        </div>
+      </div>
+
+      <!-- Wadah Grid Kartu Sertifikat (Di-generate otomatis oleh JavaScript) -->
+      <div id="certs" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
     <section id="contact" aria-labelledby="contact-h" class="mx-auto max-w-6xl px-5 pb-24 pt-24 sm:px-8 md:pt-32">
-      <h2 id="contact-h" class="section-title max-w-3xl text-[clamp(2.4rem,7vw,5rem)] font-extrabold leading-[.95] tracking-[-.03em]">Let's Build Something Amazing</h2>
+      <h2 id="contact-h" class="section-title max-w-3xl text-[clamp(2.4rem,7vw,5rem)] font-['Google_Sans_Flex'] font-semibold leading-[.95] tracking-[-.03em]">Let's Build Something Amazing</h2>
       <a href="mailto:hello@example.com" class="ul section-title mt-8 inline-block text-[clamp(1.4rem,4vw,2.6rem)] font-medium text-accent">athaarkananta1111@gmail.com</a>
       <ul class="reveal mt-10 flex flex-wrap gap-x-8 gap-y-3 text-mute">
         <li><a class="ul hover:text-ink" href="https://github.com/">GitHub</a></li>
+        <li><a class="ul hover:text-ink" href="https://instagram.com/">Instagram</a></li>
         <li><a class="ul hover:text-ink" href="https://linkedin.com/">LinkedIn</a></li>
         <li><a class="ul hover:text-ink" href="#intro">Back to top</a></li>
       </ul>
@@ -1316,10 +1327,6 @@
       }
     ];
 
-    const CERTS = [
-      { title: 'JuaraVibeCoding', issuer: 'Google Developer Group', year: 2026, url: 'https://drive.google.com/file/d/17wrBakMNtr0JooImn5FA7ZGlGIRZlWSv/view?usp=drive_link' }
-    ];
-
     const EDU = [
       {
         years: '2026 to now',
@@ -1340,6 +1347,90 @@
         desc: 'Learning about the fundamental of computer.'
       }
     ];
+
+    /* === 1. DATA OBJECT CERTIFICATES (Cukup tambah/edit list ini untuk menambah sertifikat) === */
+    const CERTS = [
+      {
+        title: 'JuaraVibeCoding',
+        issuer: 'Google Developer Group',
+        year: 2026,
+        url: 'https://drive.google.com/file/d/17wrBakMNtr0JooImn5FA7ZGlGIRZlWSv/view?usp=drive_link',
+        // Opsional: isi "preview" jika ingin memakai file lokal (.jpg / .jpeg / .pdf).
+        // Jika dikosongkan, preview otomatis diambil dari link Google Drive di atas.
+        preview: ''
+      }
+    ];
+
+    /* === 2. HELPER EXTRACT ID GOOGLE DRIVE & RENDER PREVIEW (PDF / JPG / JPEG) === */
+    function extractDriveFileId(url = '') {
+      const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return match ? match[1] : null;
+    }
+
+    function buildCertPreviewHTML(cert) {
+      const rawPreview = (cert.preview || '').trim();
+      const driveId = extractDriveFileId(cert.url || '');
+      const isLocalPdf = /\.pdf(\?.*)?$/i.test(rawPreview);
+
+      // Fallback tampilan jika thumbnail Drive/gambar gagal dimuat
+      const fallbackHTML = `
+        <div class="cert-fallback hidden h-full w-full flex-col items-center justify-center gap-2 bg-ink/5 p-6 text-center text-mute">
+          <svg class="h-9 w-9 text-accent/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <path d="M9 15l2 2 4-4"/>
+          </svg>
+          <span class="text-xs font-medium text-ink/80">${esc(cert.title)}</span>
+          <span class="text-[11px]">Klik untuk buka sertifikat</span>
+        </div>
+      `;
+
+      // Kasus A: File lokal berupa PDF (misal: "assets/certs/sertifikat.pdf")
+      if (rawPreview && isLocalPdf) {
+        return {
+          badge: 'PDF',
+          mediaHTML: `
+            <div class="relative h-full w-full overflow-hidden bg-white">
+              <iframe
+                src="${esc(rawPreview)}#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
+                title="${esc(cert.title)}"
+                loading="lazy"
+                tabindex="-1"
+                class="pointer-events-none h-[115%] w-full border-0 object-cover"
+              ></iframe>
+            </div>
+          `
+        };
+      }
+
+      // Kasus B: File gambar lokal (.jpg, .jpeg, .png, .webp) ATAU thumbnail otomatis dari Google Drive (PDF & JPG)
+      const imgSrc = rawPreview || (driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000` : '');
+      const badgeLabel = rawPreview
+        ? rawPreview.split('.').pop().split('?')[0].toUpperCase()
+        : 'DRIVE';
+
+      if (imgSrc) {
+        return {
+          badge: badgeLabel,
+          mediaHTML: `
+            <img
+              src="${esc(imgSrc)}"
+              alt="Sertifikat ${esc(cert.title)}"
+              loading="lazy"
+              referrerpolicy="no-referrer"
+              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden'); this.nextElementSibling.classList.add('flex');"
+              class="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+            />
+            ${fallbackHTML}
+          `
+        };
+      }
+
+      return {
+        badge: 'CERT',
+        mediaHTML: fallbackHTML.replace('hidden', 'flex')
+      };
+    }
 
     /* === 1. DATA OBJECT SKILLS (Edit/tambah skill & maksimal 3 foto di sini) === */
     const skillsData = [
@@ -2363,7 +2454,86 @@
         };
       }
 
-      /* TIMELINE + CERTIFICATES */
+      /* === RENDER GRID KARTU SERTIFIKAT & ANIMASI REVEAL GSAP === */
+      const certs = await Data.get('certificates', CERTS);
+      const certsGrid = $('#certs');
+
+      if (certsGrid) {
+        certsGrid.innerHTML = certs
+          .map((c) => {
+            const { badge, mediaHTML } = buildCertPreviewHTML(c);
+
+            return `
+              <article class="cert-card group rounded-[1.75rem] border border-ink/10 bg-card p-3 transition-colors duration-300 hover:border-ink/30 will-change-[transform,opacity,filter]">
+                <a
+                  href="${esc(c.url)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Buka sertifikat ${esc(c.title)} di Google Drive"
+                  class="block transition-transform duration-300 ease-out group-hover:-translate-y-1"
+                >
+                  <!-- Frame Preview Sertifikat (Aspek Rasio Sertifikat Landscape) -->
+                  <div class="relative aspect-[16/11] w-full overflow-hidden rounded-[1.25rem] border border-ink/5 bg-ink/5">
+                    ${mediaHTML}
+
+                    <!-- Badge Tipe File & Ikon External Link -->
+                    <div class="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full border border-ink/10 bg-paper/85 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-ink shadow-sm backdrop-blur-md transition-colors duration-300 group-hover:border-accent group-hover:bg-accent group-hover:text-[rgb(var(--on-accent))]">
+                      <span>${esc(badge)}</span>
+                      <svg class="h-3 w-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M7 17L17 7M7 7h10v10" />
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Informasi Judul, Penerbit & Tahun -->
+                  <div class="px-2 pb-2 pt-4">
+                    <div class="flex items-center justify-between gap-2 text-xs font-medium text-mute sm:text-sm">
+                      <span class="truncate">${esc(c.issuer)}</span>
+                      <span class="shrink-0 tabular-nums">${esc(c.year)}</span>
+                    </div>
+                    <h3 class="mt-1.5 text-lg font-bold tracking-tight text-ink transition-colors duration-300 group-hover:text-accent sm:text-xl">
+                      ${esc(c.title)}
+                    </h3>
+                  </div>
+                </a>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Animasi GSAP Scroll Reveal (Otomatis menyesuaikan mode ringan di mobile via matchMedia)
+        const certCards = certsGrid.querySelectorAll('.cert-card');
+        if (certCards.length && !reduce && typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
+          gsap.fromTo(
+            certCards,
+            {
+              opacity: 0,
+              y: 30,
+              scale: 0.96,
+              filter: 'blur(10px)'
+            },
+            {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              filter: 'blur(0px)',
+              duration: 0.8,
+              stagger: 0.1,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity,filter',
+              scrollTrigger: {
+                trigger: certsGrid,
+                start: 'top 84%',
+                once: true
+              }
+            }
+          );
+
+          ScrollTrigger.refresh();
+        }
+      }
+
+      // TIMELINE 
       const edu = await Data.get('education', EDU);
       const tl = $('#tl');
 
@@ -2378,19 +2548,6 @@
           </div>
         </li>
       `).join(''));
-
-      const certs = await Data.get('certificates', CERTS);
-      $('#certs').innerHTML = certs.map(c => `
-        <li class="reveal">
-          <a href="${esc(c.url)}" class="group flex items-baseline justify-between gap-4 border-b border-ink/10 py-5 transition-all duration-300 hover:pl-3 hover:text-accent">
-            <span class="text-lg font-medium">${esc(c.title)}</span>
-            <span class="text-sm text-mute">
-              <span class="hidden sm:inline">${esc(c.issuer)}, </span>
-              <span class="tabular-nums">${esc(c.year)}</span>
-            </span>
-          </a>
-        </li>
-      `).join('');
 
       /* SCROLL REVEAL: one observer for every .reveal element (including ones rendered above and loading screen init). */
       function startReveal() {
