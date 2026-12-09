@@ -2409,6 +2409,99 @@
         gsap.registerPlugin(ScrollTrigger);
       }
 
+      // ============================================================================
+      // === GLOBAL RESPONSIVE BLUR CONTROLLER (GSAP MATCHMEDIA) !!IMPORTANT!! ======
+      // ============================================================================
+      let isMobileViewport = false;
+
+      // Helper untuk inline HTML string (misalnya pada span huruf typewriter)
+      function getResponsiveBlur(desktopPx) {
+        if (desktopPx <= 0) return 'blur(0px)';
+        if (!isMobileViewport) return `blur(${desktopPx}px)`;
+        const mobilePx = Math.min(4, Math.max(1.5, +(desktopPx * 0.3).toFixed(1)));
+        return `blur(${mobilePx}px)`;
+      }
+
+      function initResponsiveBlurMatchMedia() {
+        if (typeof gsap === 'undefined') return;
+
+        // 1. Pantau ukuran layar mobile vs desktop secara real-time dengan gsap.matchMedia()
+        const mm = gsap.matchMedia();
+        mm.add(
+          {
+            isMobile: '(max-width: 767px)',
+            isDesktop: '(min-width: 768px)'
+          },
+          (context) => {
+            isMobileViewport = Boolean(context.conditions.isMobile);
+          }
+        );
+
+        // Cegah pembungkusan ganda jika fungsi terpanggil lebih dari sekali
+        if (gsap._responsiveBlurPatched) return;
+        gsap._responsiveBlurPatched = true;
+
+        const thinBlurString = (val) => {
+          if (typeof val !== 'string' || !val.includes('blur(')) return val;
+          return val.replace(/blur\(\s*([\d.]+)px\s*\)/gi, (_, px) => {
+            return getResponsiveBlur(parseFloat(px));
+          });
+        };
+
+        const transformVars = (vars) => {
+          if (!vars || typeof vars !== 'object' || !('filter' in vars)) return vars;
+          const cloned = { ...vars };
+          if (typeof cloned.filter === 'string') {
+            cloned.filter = thinBlurString(cloned.filter);
+          } else if (typeof cloned.filter === 'function') {
+            const origFn = cloned.filter;
+            cloned.filter = function (...fnArgs) {
+              return thinBlurString(origFn.apply(this, fnArgs));
+            };
+          }
+          return cloned;
+        };
+
+        // 2. Intercept otomatis seluruh method GSAP & Timeline saat di mobile
+        let isPatching = false;
+        const wrapGsapMethod = (targetObj, methodName, varsIndices) => {
+          const original = targetObj?.[methodName];
+          if (typeof original !== 'function') return;
+
+          targetObj[methodName] = function (...args) {
+            if (!isMobileViewport || isPatching) {
+              return original.apply(this, args);
+            }
+            isPatching = true;
+            try {
+              varsIndices.forEach((idx) => {
+                if (args[idx] && typeof args[idx] === 'object') {
+                  args[idx] = transformVars(args[idx]);
+                }
+              });
+              return original.apply(this, args);
+            } finally {
+              isPatching = false;
+            }
+          };
+        };
+
+        // Bungkus gsap.to, gsap.from, gsap.fromTo, gsap.set
+        wrapGsapMethod(gsap, 'to', [1]);
+        wrapGsapMethod(gsap, 'from', [1]);
+        wrapGsapMethod(gsap, 'fromTo', [1, 2]);
+        wrapGsapMethod(gsap, 'set', [1]);
+
+        // Bungkus method pada instance gsap.timeline()
+        const TimelineProto = gsap.core?.Timeline?.prototype;
+        if (TimelineProto) {
+          wrapGsapMethod(TimelineProto, 'to', [1]);
+          wrapGsapMethod(TimelineProto, 'from', [1]);
+          wrapGsapMethod(TimelineProto, 'fromTo', [1, 2]);
+          wrapGsapMethod(TimelineProto, 'set', [1]);
+        }
+      }
+
       /* === 1. FUNGSI PEMECAH HURUF & ANIMASI GSAP HERO === */
       const heroNameEl = document.getElementById('hero-name');
 
@@ -2733,41 +2826,27 @@
         });
       }
 
-      /* === ANIMASI GEOMETRI SOLID RANDOM DI BELAKANG HERO === */
+      /* === ANIMASI GEOMETRI SOLID RANDOM DI BELAKANG HERO (MOBILE OPTIMIZED) === */
       const geoBgEl = document.getElementById('hero-geo-bg');
 
       // Daftar 7 bentuk geometri SVG menggunakan variabel warna :root & .dark
       const geoShapeTemplates = [
         // 1. Lingkaran
         (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><circle cx="50" cy="50" r="42" fill="${c.main}" /></svg>`,
-        
         // 2. Kotak dengan sudut membulat
         (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="12" y="12" width="76" height="76" rx="20" fill="${c.main}" /></svg>`,
-        
         // 3. Segitiga dengan sudut membulat
-        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full">
-                  <path d="M 44.2,20.5 Q 50,10 55.8,20.5 L 86.2,75.5 Q 92,86 80,86 L 20,86 Q 8,86 13.8,75.5 Z" fill="${c.main}" />
-                </svg>`,
-        
+        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M 44.2,20.5 Q 50,10 55.8,20.5 L 86.2,75.5 Q 92,86 80,86 L 20,86 Q 8,86 13.8,75.5 Z" fill="${c.main}" /></svg>`,
         // 4. Segiempat (Belah Ketupat) dengan sudut membulat
         (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="19" y="19" width="62" height="62" rx="16" transform="rotate(45 50 50)" fill="${c.main}" /></svg>`,
-        
         // 5. Segilima (Pentagon) dengan sudut membulat
-        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full">
-                  <path d="M 41.9,11.8 Q 50,6 58.1,11.8 L 86.9,32.2 Q 95,38 92,47.5 L 81,82.5 Q 78,92 68,92 L 32,92 Q 22,92 19,82.5 L 8,47.5 Q 5,38 13.1,32.2 Z" fill="${c.main}" />
-                </svg>`,
-        
+        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M 41.9,11.8 Q 50,6 58.1,11.8 L 86.9,32.2 Q 95,38 92,47.5 L 81,82.5 Q 78,92 68,92 L 32,92 Q 22,92 19,82.5 L 8,47.5 Q 5,38 13.1,32.2 Z" fill="${c.main}" /></svg>`,
         // 6. Piramida (Dua sisi dengan gradasi opasitas & sudut membulat)
-        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full">
-                  <path d="M 50.5,18 Q 50,8 44.9,16.6 L 13.2,69.4 Q 8,78 17.6,80.9 L 49.2,90.5 Q 54,92 53.8,87 Z" fill="${c.main}" />
-                  <path d="M 53.8,87 Q 54,92 58.6,90.1 L 82.8,79.9 Q 92,76 86.7,67.5 L 55.3,16.5 Q 50,8 50.5,18 Z" fill="${c.alt}" />
-                </svg>`,
-        
+        (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M 50.5,18 Q 50,8 44.9,16.6 L 13.2,69.4 Q 8,78 17.6,80.9 L 49.2,90.5 Q 54,92 53.8,87 Z" fill="${c.main}" /><path d="M 53.8,87 Q 54,92 58.6,90.1 L 82.8,79.9 Q 92,76 86.7,67.5 L 55.3,16.5 Q 50,8 50.5,18 Z" fill="${c.alt}" /></svg>`,
         // 7. Persegi panjang dengan sudut membulat
         (c) => `<svg viewBox="0 0 100 100" class="w-full h-full"><rect x="6" y="24" width="88" height="52" rx="24" fill="${c.main}" /></svg>`
       ];
 
-      // Palet warna dinamis mengikuti CSS :root & .dark
       const geoColorPalette = [
         { main: 'rgb(var(--accent) / 0.20)', alt: 'rgb(var(--accent) / 0.10)' },
         { main: 'rgb(var(--ink) / 0.08)',    alt: 'rgb(var(--ink) / 0.04)' },
@@ -2775,18 +2854,28 @@
         { main: 'rgb(var(--accent) / 0.14)', alt: 'rgb(var(--ink) / 0.07)' }
       ];
 
-      // Titik sebar agar bentuk tersebar merata di seluruh area hero (tidak menumpuk di satu sudut)
       const scatterAnchors = [
         { x: -38, y: -32 }, { x: -12, y: -38 }, { x: 18, y: -35 }, { x: 40, y: -26 },
         { x: -42, y: 2 },   { x: -6,  y: -4 },  { x: 14, y: 8 },   { x: 42, y: 12 },
         { x: -35, y: 34 },  { x: -10, y: 38 },  { x: 20, y: 34 },  { x: 38, y: 36 }
       ];
 
-      /* === 1. INISIALISASI DUA LAPIS (OUTER SCATTER + INNER DRIFT) === */
+      // State visibilitas agar animasi otomatis dijeda saat hero keluar dari layar HP
+      let isHeroGeoVisible = true;
+      let geoInnerNodes = [];
+      let heroGeoObserver = null;
+
+      /* === 1. INISIALISASI DUA LAPIS (BATCH DOM + GPU LAYER ISOLATION) === */
       function initHeroGeometry() {
         if (!geoBgEl || reduce || typeof gsap === 'undefined') return;
 
+        // Isolasi paint & layout wadah utama agar tidak memicu repaint ke seluruh halaman
+        geoBgEl.style.contain = 'strict';
         geoBgEl.innerHTML = '';
+        geoInnerNodes = [];
+
+        // Gunakan DocumentFragment agar 12 elemen masuk ke DOM dalam 1 kali render (tanpa reflow berulang)
+        const fragment = document.createDocumentFragment();
 
         scatterAnchors.forEach((anchor, i) => {
           const shapeEl = document.createElement('div');
@@ -2795,51 +2884,91 @@
           const template = geoShapeTemplates[i % geoShapeTemplates.length];
           const palette = geoColorPalette[i % geoColorPalette.length];
 
-          // Wadah luar: fokus pada posisi sebar utama
-          shapeEl.className = 'geo-shape absolute left-1/2 top-1/2 will-change-transform';
-          shapeEl.style.width = `${size}px`;
-          shapeEl.style.height = `${size}px`;
+          // Wadah luar: tidak perlu will-change permanen (hemat 50% VRAM GPU di HP)
+          shapeEl.className = 'geo-shape absolute left-1/2 top-1/2';
+          shapeEl.style.cssText = `width:${size}px;height:${size}px;contain:layout style paint;`;
           shapeEl.dataset.anchorX = anchor.x + gsap.utils.random(-5, 5);
           shapeEl.dataset.anchorY = anchor.y + gsap.utils.random(-5, 5);
 
-          // Elemen dalam: wadah SVG yang bebas bergerak random sejak awal
+          // Elemen dalam: khusus mengurus gerakan drift melayang di GPU compositor
           innerEl.className = 'geo-inner w-full h-full will-change-transform';
           innerEl.innerHTML = template(palette);
 
           shapeEl.appendChild(innerEl);
-          geoBgEl.appendChild(shapeEl);
+          fragment.appendChild(shapeEl);
+          geoInnerNodes.push(innerEl);
 
-          // Kondisi awal wadah luar di titik tengah layar
           gsap.set(shapeEl, {
             xPercent: -50,
             yPercent: -50,
             x: 0,
             y: 0,
             scale: 0,
-            opacity: 0
+            opacity: 0,
+            force3D: true
           });
 
-          // Rotasi awal acak pada elemen dalam
           gsap.set(innerEl, {
-            rotation: gsap.utils.random(-90, 90)
+            rotation: gsap.utils.random(-90, 90),
+            force3D: true
           });
         });
+
+        geoBgEl.appendChild(fragment);
+        setupHeroGeoObserver();
       }
 
-      /* === 2. GERAKAN RANDOM MELAYANG PADA ELEMEN DALAM === */
+      /* === 2. JEDA OTOMATIS SAAT HERO KELUAR LAYAR (HEMAT CPU/GPU SAAT SCROLL BAWAH) === */
+      function setupHeroGeoObserver() {
+        if (heroGeoObserver || typeof IntersectionObserver === 'undefined' || !geoBgEl) return;
+
+        heroGeoObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries[0].isIntersecting;
+            isHeroGeoVisible = visible;
+
+            geoInnerNodes.forEach((innerEl) => {
+              if (visible) {
+                if (innerEl._driftTween) {
+                  innerEl._driftTween.resume();
+                } else if (innerEl._pendingDrift) {
+                  innerEl._pendingDrift = false;
+                  driftGeoShape(innerEl);
+                }
+              } else if (innerEl._driftTween) {
+                innerEl._driftTween.pause();
+              }
+            });
+          },
+          { rootMargin: '100px 0px' }
+        );
+
+        heroGeoObserver.observe(geoBgEl);
+      }
+
+      /* === 3. GERAKAN RANDOM MELAYANG PADA ELEMEN DALAM === */
       function driftGeoShape(innerEl) {
-        gsap.to(innerEl, {
+        if (!innerEl || !innerEl.isConnected) return;
+
+        // Jika pengguna sedang berada di section bawah, tunda siklus berikutnya sampai kembali ke Hero
+        if (!isHeroGeoVisible) {
+          innerEl._pendingDrift = true;
+          return;
+        }
+
+        innerEl._driftTween = gsap.to(innerEl, {
           x: gsap.utils.random(-55, 55),
           y: gsap.utils.random(-55, 55),
           rotation: `+=${gsap.utils.random(-75, 75)}`,
           scale: gsap.utils.random(0.85, 1.15),
           duration: gsap.utils.random(3, 6),
           ease: 'sine.inOut',
+          force3D: true,
           onComplete: () => driftGeoShape(innerEl)
         });
       }
 
-      /* === 3. LEDAKAN SEBAR + DRIFT BERJALAN BERSAMAAN === */
+      /* === 4. LEDAKAN SEBAR + DRIFT BERJALAN BERSAMAAN === */
       function playHeroGeometryScatter() {
         if (!geoBgEl || reduce || typeof gsap === 'undefined') return;
 
@@ -2847,13 +2976,19 @@
         const vw = window.innerWidth;
         const vh = window.innerHeight;
 
+        // Bersihkan tween lama jika fungsi dipanggil ulang
+        gsap.killTweensOf(shapes);
+        gsap.killTweensOf(geoInnerNodes);
+
         shapes.forEach((el, index) => {
-          const innerEl = el.querySelector('.geo-inner');
+          const innerEl = geoInnerNodes[index];
           const targetX = (parseFloat(el.dataset.anchorX) / 100) * vw;
           const targetY = (parseFloat(el.dataset.anchorY) / 100) * vh;
           const itemDelay = 0.15 + index * 0.07;
 
-          // 1. Jalankan animasi ledakan menyebar pada wadah luar
+          // Aktifkan will-change sementara hanya selama 2.5 detik ledakan, lalu lepas agar VRAM HP lega
+          gsap.set(el, { willChange: 'transform, opacity' });
+
           gsap.to(el, {
             x: targetX,
             y: targetY,
@@ -2861,10 +2996,11 @@
             opacity: 1,
             duration: 2.5,
             delay: itemDelay,
-            ease: 'power3.out'
+            ease: 'power3.out',
+            force3D: true,
+            onComplete: () => gsap.set(el, { clearProps: 'willChange' })
           });
 
-          // 2. Jalankan gerakan random pada elemen dalam secara bersamaan tanpa menunggu onComplete
           if (innerEl) {
             gsap.delayedCall(itemDelay, () => driftGeoShape(innerEl));
           }
