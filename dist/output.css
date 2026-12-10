@@ -662,6 +662,10 @@ video {
   left: 0.75rem;
 }
 
+.right-3 {
+  right: 0.75rem;
+}
+
 .right-4 {
   right: 1rem;
 }
@@ -686,16 +690,12 @@ video {
   top: 0.5rem;
 }
 
-.top-4 {
-  top: 1rem;
-}
-
-.right-3 {
-  right: 0.75rem;
-}
-
 .top-3 {
   top: 0.75rem;
+}
+
+.top-4 {
+  top: 1rem;
 }
 
 .-z-10 {
@@ -812,10 +812,6 @@ video {
   margin-top: 1rem;
 }
 
-.mt-40 {
-  margin-top: 10rem;
-}
-
 .mt-5 {
   margin-top: 1.25rem;
 }
@@ -852,16 +848,16 @@ video {
   aspect-ratio: 16/10;
 }
 
+.aspect-\[16\/11\] {
+  aspect-ratio: 16/11;
+}
+
 .aspect-\[4\/3\.8\] {
   aspect-ratio: 4/3.8;
 }
 
 .aspect-\[4\/3\] {
   aspect-ratio: 4/3;
-}
-
-.aspect-\[16\/11\] {
-  aspect-ratio: 16/11;
 }
 
 .h-1\.5 {
@@ -912,6 +908,10 @@ video {
   height: 1.5px;
 }
 
+.h-\[115\%\] {
+  height: 115%;
+}
+
 .h-\[3px\] {
   height: 3px;
 }
@@ -922,10 +922,6 @@ video {
 
 .h-full {
   height: 100%;
-}
-
-.h-\[115\%\] {
-  height: 115%;
 }
 
 .max-h-\[65vh\] {
@@ -1285,16 +1281,12 @@ video {
   border-width: 1px;
 }
 
-.border-2 {
-  border-width: 2px;
-}
-
 .border-0 {
   border-width: 0px;
 }
 
-.border-b {
-  border-bottom-width: 1px;
+.border-2 {
+  border-width: 2px;
 }
 
 .border-l {
@@ -1512,11 +1504,6 @@ video {
   padding-bottom: 0.75rem;
 }
 
-.py-5 {
-  padding-top: 1.25rem;
-  padding-bottom: 1.25rem;
-}
-
 .py-8 {
   padding-top: 2rem;
   padding-bottom: 2rem;
@@ -1726,16 +1713,16 @@ video {
   letter-spacing: -0.025em;
 }
 
+.tracking-wide {
+  letter-spacing: 0.025em;
+}
+
 .tracking-wider {
   letter-spacing: 0.05em;
 }
 
 .tracking-widest {
   letter-spacing: 0.1em;
-}
-
-.tracking-wide {
-  letter-spacing: 0.025em;
 }
 
 .text-\[\#1DB954\] {
@@ -1750,6 +1737,10 @@ video {
 .text-accent {
   --tw-text-opacity: 1;
   color: rgb(var(--accent) / var(--tw-text-opacity, 1));
+}
+
+.text-accent\/80 {
+  color: rgb(var(--accent) / 0.8);
 }
 
 .text-ink {
@@ -1773,10 +1764,6 @@ video {
 .text-paper {
   --tw-text-opacity: 1;
   color: rgb(var(--paper) / var(--tw-text-opacity, 1));
-}
-
-.text-accent\/80 {
-  color: rgb(var(--accent) / 0.8);
 }
 
 .underline {
@@ -2187,17 +2174,8 @@ body {
   background-color: rgb(var(--ink) / 0.45);
 }
 
-.hover\:pl-3:hover {
-  padding-left: 0.75rem;
-}
-
 .hover\:text-\[rgb\(var\(--on-accent\)\)\]:hover {
   color: rgb(var(--on-accent));
-}
-
-.hover\:text-accent:hover {
-  --tw-text-opacity: 1;
-  color: rgb(var(--accent) / var(--tw-text-opacity, 1));
 }
 
 .hover\:text-ink:hover {
@@ -2226,13 +2204,13 @@ body {
   cursor: grabbing;
 }
 
-.group:hover .group-hover\:-translate-y-1 {
-  --tw-translate-y: -0.25rem;
+.group:hover .group-hover\:-translate-y-0\.5 {
+  --tw-translate-y: -0.125rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
-.group:hover .group-hover\:-translate-y-0\.5 {
-  --tw-translate-y: -0.125rem;
+.group:hover .group-hover\:-translate-y-1 {
+  --tw-translate-y: -0.25rem;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -2241,15 +2219,15 @@ body {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
-.group:hover .group-hover\:scale-\[1\.07\] {
-  --tw-scale-x: 1.07;
-  --tw-scale-y: 1.07;
-  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
-}
-
 .group:hover .group-hover\:scale-\[1\.05\] {
   --tw-scale-x: 1.05;
   --tw-scale-y: 1.05;
+  transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
+}
+
+.group:hover .group-hover\:scale-\[1\.07\] {
+  --tw-scale-x: 1.07;
+  --tw-scale-y: 1.07;
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
@@ -2316,10 +2294,6 @@ body {
 
   .sm\:mt-2\.5 {
     margin-top: 0.625rem;
-  }
-
-  .sm\:inline {
-    display: inline;
   }
 
   .sm\:h-16 {

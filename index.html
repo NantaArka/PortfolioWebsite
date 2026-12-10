@@ -2997,7 +2997,7 @@
         });
       }
 
-      /* === ANIMASI GEOMETRI SOLID RANDOM DI BELAKANG HERO (DESKTOP FULL / MOBILE OPTIMIZED) === */
+      /* === ANIMASI GEOMETRI SOLID RANDOM DI BELAKANG HERO (DESKTOP ONLY) === */
       const geoBgEl = document.getElementById('hero-geo-bg');
 
       // Daftar 7 bentuk geometri SVG menggunakan variabel warna :root & .dark
@@ -3031,25 +3031,58 @@
         { x: -35, y: 34 },  { x: -10, y: 38 },  { x: 20, y: 34 },  { x: 38, y: 36 }
       ];
 
-      let isHeroGeoMobile = false;
-      let isHeroGeoVisible = true;
       let geoInnerNodes = [];
-      let heroGeoObserver = null;
+      let hasHeroGeoPlayed = false;
 
-      // Deteksi perangkat mobile (sinkron dengan kondisi matchMedia global)
-      const checkGeoMobile = () =>
+      // Deteksi perangkat mobile (lebar <= 767px atau layar sentuh utama)
+      const isGeoMobileDevice = () =>
         typeof isMobileViewport !== 'undefined'
           ? isMobileViewport
           : window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
 
-      /* === 1. INISIALISASI DUA LAPIS (DESKTOP FULL GPU / MOBILE LAYER ISOLATION) === */
+      // Helper untuk mematikan & membersihkan seluruh elemen/animasi geometri
+      function destroyHeroGeometry() {
+        if (!geoBgEl) return;
+        if (typeof gsap !== 'undefined') {
+          gsap.killTweensOf(geoBgEl.querySelectorAll('.geo-shape'));
+          gsap.killTweensOf(geoInnerNodes);
+        }
+        geoBgEl.style.display = 'none';
+        geoBgEl.innerHTML = '';
+        geoInnerNodes = [];
+      }
+
+      /* === 1. INISIALISASI DUA LAPIS (HANYA AKTIF DI DESKTOP) === */
       function initHeroGeometry() {
         if (!geoBgEl || reduce || typeof gsap === 'undefined') return;
 
-        isHeroGeoMobile = checkGeoMobile();
+        // Daftarkan listener resize/orientasi satu kali agar responsif saat ukuran jendela berubah
+        if (!geoBgEl._mmBound) {
+          geoBgEl._mmBound = true;
+          const mm = gsap.matchMedia();
+          mm.add(
+            {
+              isMobile: '(max-width: 767px), (pointer: coarse)',
+              isDesktop: '(min-width: 768px) and (pointer: fine)'
+            },
+            (context) => {
+              if (context.conditions.isMobile) {
+                destroyHeroGeometry();
+              } else if (hasHeroGeoPlayed && geoBgEl.children.length === 0) {
+                initHeroGeometry();
+                playHeroGeometryScatter();
+              }
+            }
+          );
+        }
 
-        // Terapkan CSS containment hanya di mobile
-        geoBgEl.style.contain = isHeroGeoMobile ? 'strict' : '';
+        // Jika mobile, hentikan proses pembuatan DOM & animasi sepenuhnya
+        if (isGeoMobileDevice()) {
+          destroyHeroGeometry();
+          return;
+        }
+
+        geoBgEl.style.display = '';
         geoBgEl.innerHTML = '';
         geoInnerNodes = [];
 
@@ -3062,16 +3095,9 @@
           const template = geoShapeTemplates[i % geoShapeTemplates.length];
           const palette = geoColorPalette[i % geoColorPalette.length];
 
-          // Desktop: will-change-transform permanen di kedua layer
-          // Mobile: hemat 50% VRAM dengan melepas will-change permanen pada wadah luar
-          shapeEl.className = isHeroGeoMobile
-            ? 'geo-shape absolute left-1/2 top-1/2'
-            : 'geo-shape absolute left-1/2 top-1/2 will-change-transform';
-
-          shapeEl.style.cssText = isHeroGeoMobile
-            ? `width:${size}px;height:${size}px;contain:layout style paint;`
-            : `width:${size}px;height:${size}px;`;
-
+          shapeEl.className = 'geo-shape absolute left-1/2 top-1/2 will-change-transform';
+          shapeEl.style.width = `${size}px`;
+          shapeEl.style.height = `${size}px`;
           shapeEl.dataset.anchorX = anchor.x + gsap.utils.random(-5, 5);
           shapeEl.dataset.anchorY = anchor.y + gsap.utils.random(-5, 5);
 
@@ -3099,105 +3125,13 @@
         });
 
         geoBgEl.appendChild(fragment);
-        setupHeroGeoModeListener();
       }
 
-      /* === 2. PENGATUR MODE MOBILE VS DESKTOP (INTERSECTION OBSERVER KHUSUS MOBILE) === */
-      function setupHeroGeoModeListener() {
-        if (typeof gsap === 'undefined') return;
-
-        const enableMobileObserver = () => {
-          if (heroGeoObserver || typeof IntersectionObserver === 'undefined' || !geoBgEl) return;
-
-          heroGeoObserver = new IntersectionObserver(
-            (entries) => {
-              if (!isHeroGeoMobile) return;
-              const visible = entries[0].isIntersecting;
-              isHeroGeoVisible = visible;
-
-              geoInnerNodes.forEach((innerEl) => {
-                if (visible) {
-                  if (innerEl._driftTween) {
-                    innerEl._driftTween.resume();
-                  } else if (innerEl._pendingDrift) {
-                    innerEl._pendingDrift = false;
-                    driftGeoShape(innerEl);
-                  }
-                } else if (innerEl._driftTween) {
-                  innerEl._driftTween.pause();
-                }
-              });
-            },
-            { rootMargin: '100px 0px' }
-          );
-
-          heroGeoObserver.observe(geoBgEl);
-        };
-
-        const disableMobileObserver = () => {
-          if (heroGeoObserver) {
-            heroGeoObserver.disconnect();
-            heroGeoObserver = null;
-          }
-          isHeroGeoVisible = true;
-
-          // Pastikan seluruh animasi melayang berjalan penuh saat kembali ke mode desktop
-          geoInnerNodes.forEach((innerEl) => {
-            if (innerEl._driftTween) {
-              innerEl._driftTween.resume();
-            } else if (innerEl._pendingDrift) {
-              innerEl._pendingDrift = false;
-              driftGeoShape(innerEl);
-            }
-          });
-        };
-
-        // Sinkronkan otomatis jika viewport berubah antara mobile & desktop
-        if (!geoBgEl._mmBound) {
-          geoBgEl._mmBound = true;
-          const mm = gsap.matchMedia();
-          mm.add(
-            {
-              isMobile: '(max-width: 767px), (pointer: coarse)',
-              isDesktop: '(min-width: 768px) and (pointer: fine)'
-            },
-            (context) => {
-              isHeroGeoMobile = Boolean(context.conditions.isMobile);
-              const shapes = geoBgEl.querySelectorAll('.geo-shape');
-
-              if (isHeroGeoMobile) {
-                geoBgEl.style.contain = 'strict';
-                shapes.forEach((el) => {
-                  el.classList.remove('will-change-transform');
-                  el.style.contain = 'layout style paint';
-                });
-                enableMobileObserver();
-              } else {
-                geoBgEl.style.contain = '';
-                shapes.forEach((el) => {
-                  el.classList.add('will-change-transform');
-                  el.style.contain = '';
-                });
-                disableMobileObserver();
-              }
-            }
-          );
-        } else if (isHeroGeoMobile) {
-          enableMobileObserver();
-        }
-      }
-
-      /* === 3. GERAKAN RANDOM MELAYANG PADA ELEMEN DALAM === */
+      /* === 2. GERAKAN RANDOM MELAYANG PADA ELEMEN DALAM (DESKTOP) === */
       function driftGeoShape(innerEl) {
-        if (!innerEl || !innerEl.isConnected) return;
+        if (!innerEl || !innerEl.isConnected || isGeoMobileDevice()) return;
 
-        // Penundaan saat di luar layar HANYA berlaku di mobile; desktop berjalan nonstop
-        if (isHeroGeoMobile && !isHeroGeoVisible) {
-          innerEl._pendingDrift = true;
-          return;
-        }
-
-        innerEl._driftTween = gsap.to(innerEl, {
+        gsap.to(innerEl, {
           x: gsap.utils.random(-55, 55),
           y: gsap.utils.random(-55, 55),
           rotation: `+=${gsap.utils.random(-75, 75)}`,
@@ -3209,14 +3143,26 @@
         });
       }
 
-      /* === 4. LEDAKAN SEBAR + DRIFT BERJALAN BERSAMAAN === */
+      /* === 3. LEDAKAN SEBAR + DRIFT BERJALAN BERSAMAAN (DESKTOP ONLY) === */
       function playHeroGeometryScatter() {
+        hasHeroGeoPlayed = true;
         if (!geoBgEl || reduce || typeof gsap === 'undefined') return;
 
+        // Pastikan tidak pernah dijalankan di mobile
+        if (isGeoMobileDevice()) {
+          destroyHeroGeometry();
+          return;
+        }
+
+        // Jika belum terinisialisasi (misalnya setelah resize dari mobile ke desktop), buat ulang
+        if (geoBgEl.children.length === 0) {
+          initHeroGeometry();
+        }
+
+        geoBgEl.style.display = '';
         const shapes = geoBgEl.querySelectorAll('.geo-shape');
         const vw = window.innerWidth;
         const vh = window.innerHeight;
-        const mobile = checkGeoMobile();
 
         gsap.killTweensOf(shapes);
         gsap.killTweensOf(geoInnerNodes);
@@ -3227,11 +3173,6 @@
           const targetY = (parseFloat(el.dataset.anchorY) / 100) * vh;
           const itemDelay = 0.15 + index * 0.07;
 
-          // Di mobile: aktifkan will-change sementara lalu lepas; di desktop: biarkan permanen
-          if (mobile) {
-            gsap.set(el, { willChange: 'transform, opacity' });
-          }
-
           gsap.to(el, {
             x: targetX,
             y: targetY,
@@ -3240,8 +3181,7 @@
             duration: 2.5,
             delay: itemDelay,
             ease: 'power3.out',
-            force3D: true,
-            onComplete: mobile ? () => gsap.set(el, { clearProps: 'willChange' }) : undefined
+            force3D: true
           });
 
           if (innerEl) {
@@ -3317,7 +3257,7 @@
                 filter: 'blur(16px)',
                 y: -18,
                 scale: 1.03,
-                duration: 0.25,
+                duration: 0.01,
                 ease: 'power2.in',
                 delay: 0.01
               });
