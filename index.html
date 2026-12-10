@@ -188,6 +188,12 @@
         will-change: transform, opacity !important;
       }
 
+      @media (max-width: 767px), (pointer: coarse) {
+        #hero-geo-bg {
+          display: none !important;
+        }
+      }
+
       /* Ringankan backdrop-blur pada navbar & dropdown agar scroll halaman tidak patah-patah */
       .backdrop-blur,
       .backdrop-blur-md {
