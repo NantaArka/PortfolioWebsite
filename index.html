@@ -204,7 +204,7 @@
 
     /* INIT LOADER CURTAIN */
     #loader {
-      transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1), visibility 0.85s;
+      transition: transform 1.2s cubic-bezier(0.76, 0, 0.24, 1), visibility 1.2s;
     }
 
     #loader.done {
@@ -251,7 +251,8 @@
 
   <!-- INIT LOADING SCREEN -->
   <div id="loader" aria-hidden="true" class="fixed inset-0 z-[100] flex flex-col justify-between bg-paper px-6 py-8 text-ink sm:px-10 sm:py-10">
-    <div class="flex items-center justify-between text-xs font-medium uppercase tracking-widest text-mute">
+    <!-- Baris Atas -->
+    <div class="relative z-10 flex items-center justify-between text-xs font-medium uppercase tracking-widest text-mute">
       <span class="flex items-center gap-2">
         <span class="h-2 w-2 animate-pulse rounded-full bg-accent"></span>
         Atha Arkananta Shaquille
@@ -259,25 +260,18 @@
       <span>Portfolio &copy; 2026</span>
     </div>
 
-    <!-- Bagian Tengah: Teks Pembuka Multibahasa -->
-    <div class="my-auto">
-      <p id="loader-lang" class="mb-3 text-xs font-medium uppercase tracking-widest text-mute">
-        English
-      </p>
-      <div class="flex items-baseline gap-2 overflow-visible">
-        <span
-          id="loader-word"
-          class="inline-block whitespace-nowrap text-[clamp(2.6rem,8.5vw,6.5rem)] font-semibold font-['Google_Sans_Flex'] leading-none tracking-[-0.04em] will-change-[transform,opacity,filter]"
-        >
-          Welcome
-        </span>
-        <span class="h-3 w-3 shrink-0 rounded-full bg-accent sm:h-4 sm:w-4"></span>
-      </div>
+    <!-- Bagian Tengah: Benar-benar presisi di tengah layar -->
+    <div class="absolute inset-0 flex items-center justify-center px-6 text-center pointer-events-none">
+      <span
+        id="loader-word"
+        class="flex w-full max-w-4xl flex-wrap items-center justify-center gap-x-[0.28em] gap-y-[0.08em] text-center text-[clamp(1.65rem,4.5vw,3.5rem)] font-semibold font-['Google_Sans_Flex'] leading-[1.15] tracking-[-0.03em] will-change-[transform,opacity]"
+      ></span>
     </div>
 
-    <div class="flex items-center justify-between text-xs text-mute">
+    <!-- Baris Bawah -->
+    <div class="relative z-10 flex items-center justify-between gap-4 text-xs text-mute">
       <span>Software Engineer &amp; Fullstack Web Developer</span>
-      <span id="loader-status">Preparing assets...</span>
+      <span id="loader-status" class="shrink-0">Preparing assets...</span>
     </div>
   </div>
   <script>document.body.style.overflow = 'hidden';</script>
@@ -680,15 +674,22 @@
       },
       {
         id: 3,
-        title: "I'm The One",
-        artist: "DJ Khalid, Justin Bieber, etc",
-        cover: "https://i.scdn.co/image/ab67616d0000b273f2b55cfff049e03f92834b50"
+        title: "Mistery of Love",
+        artist: "Sufjan Stevens",
+
+        cover: "https://i.scdn.co/image/ab67616d0000b2733fc1588803d1887f11d660cc"
       },
       {
         id: 4,
-        title: "Bye",
-        artist: "Altare",
-        cover: "https://i.scdn.co/image/ab67616d0000b273b133e48b8f459aa397457cdc"
+        title: "Reflections",
+        artist: "The Neighbourhood",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTJG8zI5iXBET1YE4FgOfNUFFvOK8tIoKRa5GYG2m2IETVrDcZPeInLipzl&s=10"
+      },
+      {
+        id: 5,
+        title: "Doubt",
+        artist: "Twenty One Pilots",
+        cover: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRCBsGOxS1JOLHtN26bctWtE7orfdoDn1I3dHyl5ph3JVIHMgu8sP1Md9gt&s=10"
       }
     ];
 
@@ -3211,16 +3212,8 @@
       const loaderLang = $('#loader-lang');
       const loaderStatus = $('#loader-status');
 
-      // Daftar kata pembuka (kata terakhir akan bertahan saat tirai loader terbuka)
-      const welcomeGreetings = [
-        { word: 'Welcome',        lang: 'English' },
-        { word: 'Bienvenue',      lang: 'Français' },
-        { word: 'ようこそ',        lang: '日本語' },
-        { word: '환영합니다',      lang: '한국어' },
-        { word: 'Hola',           lang: 'Español' },
-        { word: 'Willkommen',     lang: 'Deutsch' },
-        { word: 'Selamat Datang', lang: 'Indonesia' }
-      ];
+      // Kalimat pembuka tunggal yang dianimasikan per kata
+      const loaderGreetingText = 'Welcome to my portfolio';
 
       function playLoaderGreetings() {
         return new Promise((resolve) => {
@@ -3229,58 +3222,63 @@
             return;
           }
 
+          // Sembunyikan label bahasa karena kini hanya memakai satu kalimat
+          if (loaderLang) loaderLang.style.display = 'none';
+
+          // Pastikan kalimat selalu di tengah dan aman turun baris di layar HP
+          loaderWord.classList.remove('whitespace-nowrap');
+          loaderWord.classList.add(
+            'flex',
+            'flex-wrap',
+            'items-center',
+            'justify-center',
+            'gap-x-[0.28em]',
+            'gap-y-[0.06em]',
+            'text-center'
+          );
+
+          // Pecah kalimat per kata dengan mask overflow-hidden agar muncul rapi dari bawah
+          const words = loaderGreetingText.trim().split(/\s+/);
+          loaderWord.innerHTML = words
+            .map(
+              (word) => `
+                <span class="inline-block overflow-hidden pb-[0.14em] -mb-[0.14em] align-bottom">
+                  <span class="loader-word-item inline-block will-change-transform">${esc(word)}</span>
+                </span>
+              `
+            )
+            .join('');
+
+          const wordItems = loaderWord.querySelectorAll('.loader-word-item');
           const tl = gsap.timeline({ onComplete: resolve });
 
-          welcomeGreetings.forEach((item, index) => {
-            const isFirst = index === 0;
-            const isLast = index === welcomeGreetings.length - 1;
+          // 1. Munculkan tiap kata berurutan ke atas (blur otomatis mati di mobile via matchMedia)
+          tl.fromTo(
+            wordItems,
+            {
+              yPercent: 120,
+              opacity: 0,
+              filter: 'blur(6px)'
+            },
+            {
+              yPercent: 0,
+              opacity: 1,
+              filter: 'blur(0px)',
+              duration: 1,
+              stagger: 0.40,
+              ease: 'power4.out',
+              clearProps: 'filter,willChange'
+            },
+            0.1
+          );
 
-            if (isFirst) {
-              // Kata pertama langsung muncul halus dari blur
-              tl.fromTo(
-                loaderWord,
-                { opacity: 0, filter: 'blur(14px)', y: 14, scale: 0.97 },
-                { opacity: 1, filter: 'blur(0px)', y: 0, scale: 1, duration: 0.4, ease: 'power3.out' }
-              );
-            } else {
-              // Ganti teks dan label bahasa tepat saat teks sebelumnya memudar
-              tl.call(() => {
-                loaderWord.textContent = item.word;
-                if (loaderLang) loaderLang.textContent = item.lang;
-                if (isLast && loaderStatus) loaderStatus.textContent = 'Ready.';
-              });
-
-              // Muncul dari blur ke fokus tajam
-              tl.fromTo(
-                loaderWord,
-                { opacity: 0, filter: 'blur(16px)', y: 18, scale: 0.96 },
-                {
-                  opacity: 1,
-                  filter: 'blur(0px)',
-                  y: 0,
-                  scale: 1,
-                  duration: isLast ? 0.45 : 0.32,
-                  ease: 'power3.out'
-                }
-              );
-            }
-
-            if (!isLast) {
-              // Jeda baca singkat lalu menghilang dengan efek blur ke atas
-              tl.to(loaderWord, {
-                opacity: 0,
-                filter: 'blur(16px)',
-                y: -18,
-                scale: 1.03,
-                duration: 0.01,
-                ease: 'power2.in',
-                delay: 0.01
-              });
-            } else {
-              // Kata terakhir ("Welcome") ditahan sebentar sebelum layar loader naik
-              tl.to({}, { duration: 0.35 });
-            }
+          // 2. Perbarui status saat seluruh kata selesai muncul
+          tl.call(() => {
+            if (loaderStatus) loaderStatus.textContent = 'Ready.';
           });
+
+          // 3. Tahan sejenak agar kalimat terbaca jelas sebelum tirai loader terbuka
+          tl.to({}, { duration: 0.55 });
         });
       }
 
@@ -3329,7 +3327,7 @@
 
         startAllHeroAnimations();
 
-        setTimeout(() => loader.remove(), 900);
+        setTimeout(() => loader.remove(), 1000);
       } else {
         if (loader) loader.remove();
         document.body.style.overflow = '';
