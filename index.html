@@ -1111,21 +1111,70 @@
         logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg"
       },
       {
-        name: "PHP",
-        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg"
-      },
-      {
-        name: "MySQL",
-        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg"
+        name: "React",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg"
       },
       {
         name: "Git",
         logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg"
       },
       {
-        name: "Linux",
-        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg"
-      }
+        name: "Github",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg",
+        invertOnDark: true // Logo asli berwarna hitam, otomatis dibalik putih di dark mode
+      },
+      {
+        name: "Python",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg"
+      },
+      {
+        name: "C#",
+        logo: "assets/Logos/Csharp_Logo.png"
+      },
+      {
+        name: "C++",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg"
+      },
+      {
+        name: "Debian",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/debian/debian-original.svg"
+      },
+      {
+        name: "Arch Linux",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/archlinux/archlinux-original.svg"
+      },
+      {
+        name: "Windows 10",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows8/windows8-original.svg"
+      },
+      {
+        name: "Windows 11",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/windows11/windows11-original.svg"
+      },
+      {
+        name: "Visual Studio Code",
+        logo: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vscode/vscode-original.svg"
+      },
+      {
+        name: "Anti Gravity",
+        logo: "assets/Logos/AntiGravity.png"
+      },
+      {
+        name: "Firebase Console",
+        logo: "assets/Logos/FirebaseConsoleLogo.png"
+      },
+      {
+        name: "Alight Motion Mobile",
+        logo: "assets/Logos/AlightMotion.png" 
+      },
+      {
+        name: "Capcut",
+        logo: "assets/Logos/Capcut-icon.png", 
+      },
+      {
+        name: "Google AI Studio",
+        logo: "assets/Logos/GoogleAiStudio.png" 
+      },
     ];
 
     /* === 2. GENERATOR LOGO TECH STACK & MARQUEE INTERAKTIF === */
@@ -1148,7 +1197,7 @@
                 src="${tech.logo}"
                 alt="${tech.name}"
                 loading="lazy"
-                class="pointer-events-none h-full w-full object-contain"
+                class="pointer-events-none h-full w-full object-contain ${tech.invertOnDark ? 'dark:invert' : ''}"
               />
             </div>
           `
@@ -1323,15 +1372,6 @@
         url: 'https://x-tjkt-1-class.github.io/X-TJKT-1-Profile-Web/',
         cover: 0
       },
-      {
-        title: 'AI Chatbot',
-        category: 'AI',
-        year: 2026,
-        desc: 'A simple AI chatbot.',
-        tags: ['HTML5', 'TailwindCSS', 'JavaScript', 'Firebase', 'Firestore', 'Github Pages'],
-        url: 'https://x-tjkt-1-class.github.io/X-TJKT-1-Profile-Web/',
-        cover: 0
-      }
     ];
 
     const EDU = [
