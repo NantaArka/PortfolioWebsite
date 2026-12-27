@@ -1368,9 +1368,9 @@
         category: 'Web',
         year: 2026,
         desc: 'A simple web profile for showcasing projects and skills.',
-        tags: ['HTML5', 'TailwindCSS', 'JavaScript', 'Firebase', 'Firestore', 'Github Pages'],
+        tags: ['HTML5', 'TailwindCSS', 'JavaScript', 'Firebase', 'Firestore', 'Github Pages', 'Git'],
         url: 'https://x-tjkt-1-class.github.io/X-TJKT-1-Profile-Web/',
-        cover: 0
+        cover: 'assets/Images/Projects/X TJKT 1 Web Profile.png'
       },
     ];
 
@@ -1405,6 +1405,15 @@
         // Opsional: isi "preview" jika ingin memakai file lokal (.jpg / .jpeg / .pdf).
         // Jika dikosongkan, preview otomatis diambil dari link Google Drive di atas.
         preview: ''
+      },
+      {
+        title: 'HackerDna - First Flag',
+        issuer: 'HackerDna CTF Platform',
+        year: 2026,
+        url: 'https://drive.google.com/file/d/16HCB8rzuK681SRfZDGoZ-CprNIam-W1j/view?usp=drive_link',
+        // Opsional: isi "preview" jika ingin memakai file lokal (.jpg / .jpeg / .pdf).
+        // Jika dikosongkan, preview otomatis diambil dari link Google Drive di atas.
+        preview: 'assets/Images/Certificates/HackerDNA - First Flag_Arkananta.jpg'
       },
       {
         title: 'IONIC CyberSecurity',
@@ -1444,7 +1453,7 @@
       // Kasus A: File lokal berupa PDF (misal: "assets/certs/sertifikat.pdf")
       if (rawPreview && isLocalPdf) {
         return {
-          badge: 'PDF',
+          badge: 'DRIVE',
           mediaHTML: `
             <div class="relative h-full w-full overflow-hidden bg-white">
               <iframe
@@ -1461,13 +1470,10 @@
 
       // Kasus B: File gambar lokal (.jpg, .jpeg, .png, .webp) ATAU thumbnail otomatis dari Google Drive (PDF & JPG)
       const imgSrc = rawPreview || (driveId ? `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000` : '');
-      const badgeLabel = rawPreview
-        ? rawPreview.split('.').pop().split('?')[0].toUpperCase()
-        : 'DRIVE';
 
       if (imgSrc) {
         return {
-          badge: badgeLabel,
+          badge: 'DRIVE',
           mediaHTML: `
             <img
               src="${esc(imgSrc)}"
@@ -1517,6 +1523,14 @@
           "assets/skill-network-1.jpg",
           "assets/skill-network-2.jpg",
           "assets/skill-network-3.jpg"
+        ]
+      },
+      {
+        title: "3D Modeling Blender",
+        description:
+          "Membuat model 3d, bangunan, kendaraan, benda.",
+        photos: [
+          "assets/skill-motion-1.jpg"
         ]
       },
       {
